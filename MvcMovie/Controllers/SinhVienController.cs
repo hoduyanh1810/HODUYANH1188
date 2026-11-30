@@ -21,14 +21,21 @@ namespace MvcMovie.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchString, string? maKhoa, int pageNumber = 1)
         {
-            var danhSach = await _context.SinhVien
-                .Include(s => s.Khoa)
-                .OrderBy(s => s.MaSinhVien)
-                .ToListAsync();
+            await NapDanhSachKhoa(maKhoa);
+            ViewBag.SearchString = searchString;
+            ViewBag.SelectedMaKhoa = maKhoa;
+            var danhSach = await TaoDanhSachSinhVien(searchString, maKhoa, pageNumber);
 
             return View(danhSach);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetTableData(string? searchString, string? maKhoa, int pageNumber = 1)
+        {
+            var danhSach = await TaoDanhSachSinhVien(searchString, maKhoa, pageNumber);
+            return PartialView("_SinhVienTable", danhSach);
         }
 
         public async Task<IActionResult> Create()
@@ -328,6 +335,29 @@ namespace MvcMovie.Controllers
                 .ToListAsync();
 
             ViewBag.MaKhoa = new SelectList(khoas, "MaKhoa", "TenKhoa", maKhoaDaChon);
+        }
+
+        private Task<PaginatedList<SinhVien>> TaoDanhSachSinhVien(
+            string? searchString, string? maKhoa, int pageNumber)
+        {
+            var query = _context.SinhVien
+                .AsNoTracking()
+                .Include(s => s.Khoa)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                var keyword = searchString.Trim();
+                query = query.Where(s => s.MaSinhVien.Contains(keyword)
+                    || s.HoTen.Contains(keyword)
+                    || (s.Khoa != null && s.Khoa.TenKhoa.Contains(keyword)));
+            }
+
+            if (!string.IsNullOrWhiteSpace(maKhoa))
+                query = query.Where(s => s.MaKhoa == maKhoa);
+
+            return PaginatedList<SinhVien>.CreateAsync(
+                query.OrderBy(s => s.MaSinhVien), pageNumber, 5);
         }
     }
 }

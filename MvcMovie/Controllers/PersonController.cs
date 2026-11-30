@@ -15,9 +15,17 @@ namespace MvcMovie.Controllers
         }
 
         // GET: Person
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchString, int pageNumber = 1)
         {
-            return View(await _context.Person.ToListAsync());
+            ViewBag.SearchString = searchString;
+            return View(await TaoDanhSachNguoi(searchString, pageNumber));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetTableData(string? searchString, int pageNumber = 1)
+        {
+            var danhSach = await TaoDanhSachNguoi(searchString, pageNumber);
+            return PartialView("_PersonTable", danhSach);
         }
 
         // GET: Person/Create
@@ -207,6 +215,21 @@ namespace MvcMovie.Controllers
         private bool PersonExists(string id)
         {
             return _context.Person.Any(e => e.PersonId == id);
+        }
+
+        private Task<PaginatedList<Person>> TaoDanhSachNguoi(string? searchString, int pageNumber)
+        {
+            var query = _context.Person.AsNoTracking().AsQueryable();
+            if (!string.IsNullOrWhiteSpace(searchString))
+            {
+                var keyword = searchString.Trim();
+                query = query.Where(p => p.PersonId.Contains(keyword)
+                    || p.FullName.Contains(keyword)
+                    || p.Address.Contains(keyword));
+            }
+
+            return PaginatedList<Person>.CreateAsync(
+                query.OrderBy(p => p.PersonId), pageNumber, 5);
         }
     }
 }

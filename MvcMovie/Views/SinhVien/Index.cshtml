@@ -1,4 +1,4 @@
-@model IEnumerable<MvcMovie.Models.SinhVien>
+@model PaginatedList<MvcMovie.Models.SinhVien>
 
 @{
     ViewData["Title"] = "Quản lý sinh viên";
@@ -19,86 +19,29 @@
         </button>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-header bg-white border-bottom py-3 px-4">
-            <div class="row align-items-center g-2">
-                <div class="col-md-6">
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body p-3">
+            <div class="row g-2">
+                <div class="col-md-7">
+                    <label class="visually-hidden" for="searchInput">Tìm sinh viên</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0 text-muted">
-                            <i class="bi bi-search"></i>
-                        </span>
-                        <input type="text" id="searchInput" class="form-control bg-light border-start-0 ps-0"
+                        <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                        <input type="search" id="searchInput" value="@ViewBag.SearchString" class="form-control bg-light border-start-0 ps-0"
                                placeholder="Tìm theo mã sinh viên, họ tên hoặc khoa...">
                     </div>
                 </div>
-                <div class="col-md-6 text-md-end">
-                    <span class="badge bg-primary-subtle text-primary fs-6 fw-normal px-3 py-2 rounded-pill">
-                        Tổng: <strong>@(Model != null ? Model.Count() : 0)</strong> sinh viên
-                    </span>
+                <div class="col-md-5">
+                    <label class="visually-hidden" for="departmentFilter">Lọc theo khoa</label>
+                    <select id="departmentFilter" class="form-select bg-light" asp-items="ViewBag.MaKhoa">
+                        <option value="">Tất cả khoa</option>
+                    </select>
                 </div>
             </div>
         </div>
+    </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="studentTable">
-                <thead class="table-light text-secondary small text-uppercase">
-                    <tr>
-                        <th class="ps-4 py-3" style="width: 20%;">Mã sinh viên</th>
-                        <th class="py-3" style="width: 32%;">Họ tên</th>
-                        <th class="py-3" style="width: 28%;">Khoa</th>
-                        <th class="text-end pe-4 py-3" style="width: 20%;">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model != null && Model.Any())
-                    {
-                        foreach (var item in Model)
-                        {
-                            var tenParts = (item.HoTen ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-                            var chuCaiDau = tenParts.Length > 0 ? tenParts.Last()[0].ToString().ToUpper() : "SV";
-
-                            <tr>
-                                <td class="ps-4 fw-semibold text-primary">@item.MaSinhVien</td>
-                                <td>
-                                    <div class="d-flex align-items-center">
-                                        <div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center me-3 fw-bold"
-                                             style="width: 36px; height: 36px; font-size: 0.85rem;">
-                                            @chuCaiDau
-                                        </div>
-                                        <span class="fw-medium text-dark">@item.HoTen</span>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-2 rounded-pill fw-normal">
-                                        @(item.Khoa?.TenKhoa ?? "Chưa cập nhật")
-                                    </span>
-                                </td>
-                                <td class="text-end pe-4">
-                                    <div class="btn-group shadow-sm" role="group">
-                                        <button type="button" data-modal-url="@Url.Action("EditModal", new { id = item.MaSinhVien })"
-                                            class="btn btn-sm btn-outline-warning text-dark fw-medium px-3">
-                                            <i class="bi bi-pencil-square me-1"></i>Sửa
-                                        </button>
-                                        <button type="button" data-modal-url="@Url.Action("DeleteModal", new { id = item.MaSinhVien })"
-                                            class="btn btn-sm btn-outline-danger fw-medium px-3">
-                                            <i class="bi bi-trash3 me-1"></i>Xóa
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="4" class="text-center py-5 text-muted">
-                                Chưa có dữ liệu sinh viên nào.
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+    <div id="tableContainer" data-table-url="@Url.Action("GetTableData")" aria-live="polite">
+        @await Html.PartialAsync("_SinhVienTable", Model)
     </div>
 </div>
 
@@ -110,13 +53,44 @@
     </div>
 </div>
 
+@section Scripts {
 <script>
-    document.getElementById('searchInput').addEventListener('keyup', function () {
-        const keyword = this.value.toLowerCase();
-        const rows = document.querySelectorAll('#studentTable tbody tr');
-        rows.forEach(row => {
-            row.style.display = row.innerText.toLowerCase().includes(keyword) ? '' : 'none';
-        });
+    const tableContainer = document.getElementById('tableContainer');
+    const searchInput = document.getElementById('searchInput');
+    const departmentFilter = document.getElementById('departmentFilter');
+    let currentPage = @Model.PageIndex;
+    let searchTimer;
+
+    async function loadTable(page = currentPage) {
+        currentPage = page;
+        const parameters = new URLSearchParams({ pageNumber: String(page) });
+        if (searchInput.value.trim()) parameters.set('searchString', searchInput.value.trim());
+        if (departmentFilter.value) parameters.set('maKhoa', departmentFilter.value);
+        tableContainer.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(`${tableContainer.dataset.tableUrl}?${parameters}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!response.ok) throw new Error('Không tải được danh sách sinh viên.');
+            tableContainer.innerHTML = await response.text();
+            const pageText = tableContainer.querySelector('.card-footer small')?.textContent || '';
+            const match = pageText.match(/Trang\s+(\d+)/);
+            if (match) currentPage = Number(match[1]);
+        } catch (error) {
+            tableContainer.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+        } finally {
+            tableContainer.removeAttribute('aria-busy');
+        }
+    }
+
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadTable(1), 300);
+    });
+    departmentFilter.addEventListener('change', () => loadTable(1));
+    tableContainer.addEventListener('click', event => {
+        const button = event.target.closest('[data-page]');
+        if (button && !button.disabled) loadTable(Number(button.dataset.page));
     });
 
     const crudModalElement = document.getElementById('crudModal');
@@ -156,7 +130,7 @@
                 const result = await response.json();
                 if (result.success) {
                     crudModal.hide();
-                    window.location.reload();
+                    await loadTable(currentPage);
                     return;
                 }
                 throw new Error(result.message || 'Không thể lưu dữ liệu.');
@@ -171,3 +145,4 @@
         }
     });
 </script>
+}

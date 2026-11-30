@@ -1,4 +1,4 @@
-@model IEnumerable<MvcMovie.Models.Person>
+@model PaginatedList<MvcMovie.Models.Person>
 
 @{
     ViewData["Title"] = "Quản lý người";
@@ -15,41 +15,18 @@
         </button>
     </div>
 
-    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-            <span class="fw-semibold">Danh sách</span>
-            <span class="badge bg-primary-subtle text-primary">Tổng: @Model.Count()</span>
+    <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body">
+            <label class="visually-hidden" for="searchInput">Tìm người</label>
+            <div class="input-group">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                <input type="search" id="searchInput" value="@ViewBag.SearchString" class="form-control bg-light border-start-0"
+                       placeholder="Tìm theo mã người, họ tên hoặc địa chỉ...">
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr><th class="ps-4">Mã người</th><th>Họ tên</th><th>Địa chỉ</th><th class="text-end pe-4">Thao tác</th></tr>
-                </thead>
-                <tbody>
-                    @if (Model.Any())
-                    {
-                        foreach (var item in Model)
-                        {
-                            <tr>
-                                <td class="ps-4 fw-semibold">@item.PersonId</td>
-                                <td>@item.FullName</td>
-                                <td>@item.Address</td>
-                                <td class="text-end pe-4">
-                                    <div class="btn-group">
-                                        <button type="button" data-modal-url="@Url.Action("EditModal", new { id = item.PersonId })" class="btn btn-sm btn-outline-warning">Sửa</button>
-                                        <button type="button" data-modal-url="@Url.Action("DeleteModal", new { id = item.PersonId })" class="btn btn-sm btn-outline-danger">Xóa</button>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr><td colspan="4" class="text-center text-muted py-5">Chưa có dữ liệu.</td></tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+    </div>
+    <div id="tableContainer" data-table-url="@Url.Action("GetTableData")" aria-live="polite">
+        @await Html.PartialAsync("_PersonTable", Model)
     </div>
 </div>
 
@@ -61,6 +38,41 @@
 
 @section Scripts {
 <script>
+    const tableContainer = document.getElementById('tableContainer');
+    const searchInput = document.getElementById('searchInput');
+    let currentPage = @Model.PageIndex;
+    let searchTimer;
+
+    async function loadTable(page = currentPage) {
+        currentPage = page;
+        const parameters = new URLSearchParams({ pageNumber: String(page) });
+        if (searchInput.value.trim()) parameters.set('searchString', searchInput.value.trim());
+        tableContainer.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(`${tableContainer.dataset.tableUrl}?${parameters}`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            if (!response.ok) throw new Error('Không tải được danh sách người.');
+            tableContainer.innerHTML = await response.text();
+            const pageText = tableContainer.querySelector('.card-footer small')?.textContent || '';
+            const match = pageText.match(/Trang\s+(\d+)/);
+            if (match) currentPage = Number(match[1]);
+        } catch (error) {
+            tableContainer.innerHTML = `<div class="alert alert-danger">${error.message}</div>`;
+        } finally {
+            tableContainer.removeAttribute('aria-busy');
+        }
+    }
+
+    searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadTable(1), 300);
+    });
+    tableContainer.addEventListener('click', event => {
+        const button = event.target.closest('[data-page]');
+        if (button && !button.disabled) loadTable(Number(button.dataset.page));
+    });
+
     const crudModalElement = document.getElementById('crudModal');
     const crudModal = bootstrap.Modal.getOrCreateInstance(crudModalElement);
     const modalDialog = crudModalElement.querySelector('.modal-dialog');
@@ -96,7 +108,7 @@
                 const result = await response.json();
                 if (result.success) {
                     crudModal.hide();
-                    window.location.reload();
+                    await loadTable(currentPage);
                     return;
                 }
                 throw new Error(result.message || 'Không thể lưu dữ liệu.');
