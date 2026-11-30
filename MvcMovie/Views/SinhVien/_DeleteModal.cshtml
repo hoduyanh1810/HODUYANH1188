@@ -1,0 +1,24 @@
+@model MvcMovie.Models.SinhVien
+
+<div class="modal-content">
+    <form asp-action="DeleteAjax" asp-route-id="@Model.MaSinhVien" method="post" data-ajax-modal-form>
+        @Html.AntiForgeryToken()
+        <input name="id" type="hidden" value="@Model.MaSinhVien" />
+        <div class="modal-header">
+            <h5 class="modal-title text-danger"><i class="bi bi-trash3 me-2"></i>Xóa sinh viên</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+            <p>Bạn có chắc muốn xóa sinh viên này không?</p>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Mã sinh viên</dt><dd class="col-sm-8">@Model.MaSinhVien</dd>
+                <dt class="col-sm-4">Họ tên</dt><dd class="col-sm-8">@Model.HoTen</dd>
+                <dt class="col-sm-4">Khoa</dt><dd class="col-sm-8">@(Model.Khoa?.TenKhoa ?? "Chưa cập nhật")</dd>
+            </dl>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash3 me-1"></i>Xóa</button>
+        </div>
+    </form>
+</div>

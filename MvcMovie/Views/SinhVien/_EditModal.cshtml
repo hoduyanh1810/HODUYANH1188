@@ -1,0 +1,36 @@
+@model MvcMovie.Models.SinhVienEditViewModel
+
+<div class="modal-content">
+    <form asp-action="EditAjax" asp-route-id="@Model.MaSinhVien" method="post" data-ajax-modal-form>
+        @Html.AntiForgeryToken()
+        <input asp-for="MaSinhVien" type="hidden" />
+        <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Sửa thông tin sinh viên</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+        </div>
+        <div class="modal-body">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3">
+                <label asp-for="MaSinhVien" class="form-label">Mã sinh viên</label>
+                <input asp-for="MaSinhVien" class="form-control" readonly />
+                <span asp-validation-for="MaSinhVien" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="HoTen" class="form-label">Họ tên</label>
+                <input asp-for="HoTen" class="form-control" autocomplete="name" />
+                <span asp-validation-for="HoTen" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="MaKhoa" class="form-label">Khoa</label>
+                <select asp-for="MaKhoa" asp-items="ViewBag.MaKhoa" class="form-select">
+                    <option value="">-- Chọn khoa --</option>
+                </select>
+                <span asp-validation-for="MaKhoa" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Lưu thay đổi</button>
+        </div>
+    </form>
+</div>

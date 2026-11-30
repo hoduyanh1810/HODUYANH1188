@@ -26,6 +26,27 @@ namespace MvcMovie.Controllers
             return View();
         }
 
+        [HttpGet]
+        public IActionResult CreateModal()
+        {
+            return PartialView("_CreateModal", new Person());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateAjax([Bind("PersonId,FullName,Address")] Person person)
+        {
+            if (!ModelState.IsValid)
+            {
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                return PartialView("_CreateModal", person);
+            }
+
+            _context.Add(person);
+            await _context.SaveChangesAsync();
+            return Json(new { success = true, message = "Đã thêm người." });
+        }
+
         // POST: Person/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -54,6 +75,44 @@ namespace MvcMovie.Controllers
                 return NotFound();
             }
             return View(person);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditModal(string id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var person = await _context.Person.FindAsync(id);
+            return person == null ? NotFound() : PartialView("_EditModal", person);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditAjax(string id, [Bind("PersonId,FullName,Address")] Person person)
+        {
+            if (id != person.PersonId)
+                ModelState.AddModelError(nameof(person.PersonId), "Mã người không hợp lệ.");
+
+            if (!ModelState.IsValid)
+            {
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                return PartialView("_EditModal", person);
+            }
+
+            try
+            {
+                _context.Update(person);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!PersonExists(person.PersonId))
+                    return NotFound();
+                throw;
+            }
+
+            return Json(new { success = true, message = "Đã cập nhật thông tin người." });
         }
 
         // POST: Person/Edit/5
@@ -105,6 +164,29 @@ namespace MvcMovie.Controllers
             }
 
             return View(person);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DeleteModal(string id)
+        {
+            if (id == null)
+                return NotFound();
+
+            var person = await _context.Person.FirstOrDefaultAsync(m => m.PersonId == id);
+            return person == null ? NotFound() : PartialView("_DeleteModal", person);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAjax(string id)
+        {
+            var person = await _context.Person.FindAsync(id);
+            if (person == null)
+                return NotFound();
+
+            _context.Person.Remove(person);
+            await _context.SaveChangesAsync();
+            return Json(new { success = true, message = "Đã xóa người." });
         }
 
         // POST: Person/Delete/5

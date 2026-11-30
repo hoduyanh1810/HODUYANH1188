@@ -37,6 +37,57 @@ namespace MvcMovie.Controllers
             return View(new SinhVienCreateViewModel());
         }
 
+        [HttpGet]
+        public async Task<IActionResult> CreateModal()
+        {
+            await NapDanhSachKhoa();
+            return PartialView("_CreateModal", new SinhVienCreateViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateAjax(SinhVienCreateViewModel model)
+        {
+            if (!await _context.Khoa.AnyAsync(k => k.MaKhoa == model.MaKhoa))
+                ModelState.AddModelError(nameof(model.MaKhoa), "Khoa được chọn không tồn tại.");
+
+            if (!ModelState.IsValid)
+            {
+                await NapDanhSachKhoa(model.MaKhoa);
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                return PartialView("_CreateModal", model);
+            }
+
+            var maSinhVien = await TaoMaSinhVienAsync(model.MaKhoa);
+            if (maSinhVien is null)
+            {
+                ModelState.AddModelError(string.Empty, "Không thể tạo mã sinh viên. Vui lòng kiểm tra mã khoa hoặc số thứ tự đã hết.");
+                await NapDanhSachKhoa(model.MaKhoa);
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                return PartialView("_CreateModal", model);
+            }
+
+            _context.SinhVien.Add(new SinhVien
+            {
+                MaSinhVien = maSinhVien,
+                HoTen = model.HoTen.Trim(),
+                MaKhoa = model.MaKhoa
+            });
+
+            try
+            {
+                await _context.SaveChangesAsync();
+                return Json(new { success = true, message = $"Đã thêm sinh viên {maSinhVien}." });
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(string.Empty, "Mã sinh viên vừa được cấp đã tồn tại. Vui lòng gửi lại biểu mẫu.");
+                await NapDanhSachKhoa(model.MaKhoa);
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                return PartialView("_CreateModal", model);
+            }
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(SinhVienCreateViewModel model)
@@ -96,6 +147,63 @@ namespace MvcMovie.Controllers
             });
         }
 
+        [HttpGet]
+        public async Task<IActionResult> EditModal(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return NotFound();
+
+            var sinhVien = await _context.SinhVien.FindAsync(id);
+            if (sinhVien is null)
+                return NotFound();
+
+            await NapDanhSachKhoa(sinhVien.MaKhoa);
+            return PartialView("_EditModal", new SinhVienEditViewModel
+            {
+                MaSinhVien = sinhVien.MaSinhVien,
+                HoTen = sinhVien.HoTen,
+                MaKhoa = sinhVien.MaKhoa
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditAjax(string id, SinhVienEditViewModel model)
+        {
+            if (id != model.MaSinhVien)
+                ModelState.AddModelError(nameof(model.MaSinhVien), "Mã sinh viên không hợp lệ.");
+
+            if (!await _context.Khoa.AnyAsync(k => k.MaKhoa == model.MaKhoa))
+                ModelState.AddModelError(nameof(model.MaKhoa), "Khoa được chọn không tồn tại.");
+
+            if (!ModelState.IsValid)
+            {
+                await NapDanhSachKhoa(model.MaKhoa);
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                return PartialView("_EditModal", model);
+            }
+
+            var sinhVien = await _context.SinhVien.FindAsync(id);
+            if (sinhVien is null)
+                return NotFound();
+
+            sinhVien.HoTen = model.HoTen.Trim();
+            sinhVien.MaKhoa = model.MaKhoa;
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!await _context.SinhVien.AnyAsync(s => s.MaSinhVien == id))
+                    return NotFound();
+                throw;
+            }
+
+            return Json(new { success = true, message = "Đã cập nhật thông tin sinh viên." });
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(string id, SinhVienEditViewModel model)
@@ -143,6 +251,33 @@ namespace MvcMovie.Controllers
                 .FirstOrDefaultAsync(s => s.MaSinhVien == id);
 
             return sinhVien is null ? NotFound() : View(sinhVien);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DeleteModal(string? id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return NotFound();
+
+            var sinhVien = await _context.SinhVien
+                .Include(s => s.Khoa)
+                .FirstOrDefaultAsync(s => s.MaSinhVien == id);
+
+            return sinhVien is null ? NotFound() : PartialView("_DeleteModal", sinhVien);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAjax(string id)
+        {
+            var sinhVien = await _context.SinhVien.FindAsync(id);
+            if (sinhVien is null)
+                return NotFound();
+
+            _context.SinhVien.Remove(sinhVien);
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Đã xóa sinh viên." });
         }
 
         [HttpPost, ActionName("Delete")]

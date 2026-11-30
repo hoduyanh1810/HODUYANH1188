@@ -14,9 +14,9 @@
             </h2>
             <p class="text-muted mb-0">Danh sách sinh viên và thông tin khoa</p>
         </div>
-        <a asp-action="Create" class="btn btn-primary shadow-sm px-4 py-2 rounded-3">
+        <button type="button" data-modal-url="@Url.Action("CreateModal")" class="btn btn-primary shadow-sm px-4 py-2 rounded-3">
             <i class="bi bi-plus-circle me-2"></i>Thêm sinh viên
-        </a>
+        </button>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -75,14 +75,14 @@
                                 </td>
                                 <td class="text-end pe-4">
                                     <div class="btn-group shadow-sm" role="group">
-                                        <a asp-action="Edit" asp-route-id="@item.MaSinhVien"
-                                           class="btn btn-sm btn-outline-warning text-dark fw-medium px-3">
+                                        <button type="button" data-modal-url="@Url.Action("EditModal", new { id = item.MaSinhVien })"
+                                            class="btn btn-sm btn-outline-warning text-dark fw-medium px-3">
                                             <i class="bi bi-pencil-square me-1"></i>Sửa
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@item.MaSinhVien"
-                                           class="btn btn-sm btn-outline-danger fw-medium px-3">
+                                        </button>
+                                        <button type="button" data-modal-url="@Url.Action("DeleteModal", new { id = item.MaSinhVien })"
+                                            class="btn btn-sm btn-outline-danger fw-medium px-3">
                                             <i class="bi bi-trash3 me-1"></i>Xóa
-                                        </a>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -102,6 +102,14 @@
     </div>
 </div>
 
+<div class="modal fade" id="crudModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-5"><div class="spinner-border text-primary" role="status"></div></div>
+        </div>
+    </div>
+</div>
+
 <script>
     document.getElementById('searchInput').addEventListener('keyup', function () {
         const keyword = this.value.toLowerCase();
@@ -109,5 +117,57 @@
         rows.forEach(row => {
             row.style.display = row.innerText.toLowerCase().includes(keyword) ? '' : 'none';
         });
+    });
+
+    const crudModalElement = document.getElementById('crudModal');
+    const crudModal = bootstrap.Modal.getOrCreateInstance(crudModalElement);
+    const modalDialog = crudModalElement.querySelector('.modal-dialog');
+
+    document.addEventListener('click', async function (event) {
+        const trigger = event.target.closest('[data-modal-url]');
+        if (!trigger) return;
+
+        modalDialog.innerHTML = '<div class="modal-content"><div class="modal-body text-center py-5"><div class="spinner-border text-primary" role="status"></div></div></div>';
+        crudModal.show();
+        try {
+            const response = await fetch(trigger.dataset.modalUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!response.ok) throw new Error('Không tải được biểu mẫu.');
+            modalDialog.innerHTML = await response.text();
+        } catch (error) {
+            modalDialog.innerHTML = `<div class="modal-content"><div class="modal-body text-danger">${error.message}</div></div>`;
+        }
+    });
+
+    document.addEventListener('submit', async function (event) {
+        const form = event.target.closest('[data-ajax-modal-form]');
+        if (!form) return;
+        event.preventDefault();
+
+        const submitButton = form.querySelector('[type="submit"]');
+        if (submitButton) submitButton.disabled = true;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json, text/html' }
+            });
+            const contentType = response.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+                const result = await response.json();
+                if (result.success) {
+                    crudModal.hide();
+                    window.location.reload();
+                    return;
+                }
+                throw new Error(result.message || 'Không thể lưu dữ liệu.');
+            }
+            modalDialog.innerHTML = await response.text();
+            if (response.status !== 400) throw new Error('Đã xảy ra lỗi khi gửi biểu mẫu.');
+        } catch (error) {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-danger m-3';
+            alert.textContent = error.message;
+            modalDialog.querySelector('.modal-content')?.prepend(alert);
+        }
     });
 </script>
