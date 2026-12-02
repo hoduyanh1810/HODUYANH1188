@@ -5,20 +5,41 @@
 }
 
 <div class="container py-4">
+    <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <div class="admin-page">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-        <div>
-            <h2 class="fw-bold text-dark mb-1">Quản lý Role</h2>
-            <p class="text-muted mb-0">Tạo và quản lý các vai trò người dùng</p>
+        <div class="d-flex align-items-center gap-3">
+            <span class="page-heading-icon"><i class="bi bi-shield-lock-fill"></i></span>
+            <div>
+                <h2 class="fw-bold text-dark mb-1">Quản lý Role</h2>
+                <p class="text-subtle mb-0">Tổ chức quyền truy cập và phạm vi người dùng</p>
+            </div>
         </div>
-        <a asp-action="Create" class="btn btn-primary">Tạo Role mới</a>
+        <a asp-action="Create" class="btn btn-primary rounded-3 px-3 py-2 page-actions"><i class="bi bi-plus-lg me-2"></i>Tạo Role mới</a>
     </div>
 
     @if (TempData["StatusMessage"] is string statusMessage)
     {
-        <div class="alert alert-success" role="status">@statusMessage</div>
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="status">
+            <i class="bi bi-check-circle-fill"></i><span>@statusMessage</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
     }
 
-    <div class="card border-0 shadow-sm rounded-4">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon"><i class="bi bi-shield-fill"></i></span><div><div class="stat-value">@Model.Count</div><div class="stat-label">Tổng Role</div></div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon" style="background:#fef2f2;color:#dc2626"><i class="bi bi-shield-lock-fill"></i></span><div><div class="stat-value">@Model.Count(role => role.IsProtected)</div><div class="stat-label">Role bảo vệ</div></div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon" style="background:#ecfdf5;color:#059669"><i class="bi bi-people-fill"></i></span><div><div class="stat-value">@Model.Sum(role => role.UserCount)</div><div class="stat-label">Lượt gán Role</div></div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon" style="background:#fff7ed;color:#ea580c"><i class="bi bi-person-plus-fill"></i></span><div><div class="stat-value">@Model.Count(role => role.UserCount == 0)</div><div class="stat-label">Role chưa gán</div></div></div></div></div>
+    </div>
+
+    <div class="card surface-card mb-3"><div class="card-body p-3"><div class="search-wrap">
+        <label class="visually-hidden" for="roleSearch">Tìm Role</label>
+        <div class="input-group"><span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span><input id="roleSearch" type="search" class="form-control" placeholder="Tìm theo tên Role..." autocomplete="off"><button id="clearRoleSearch" type="button" class="btn btn-outline-secondary" aria-label="Xóa nội dung tìm kiếm"><i class="bi bi-x-lg"></i></button></div>
+    </div></div></div>
+
+    <div class="card surface-card">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
@@ -37,25 +58,27 @@
                     {
                         @foreach (var role in Model)
                         {
-                            <tr>
+                            <tr data-role-row data-search="@role.RoleName">
                                 <td>
-                                    <span class="fw-semibold">@role.RoleName</span>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="role-avatar">@(string.IsNullOrWhiteSpace(role.RoleName) ? "?" : role.RoleName.Trim()[0].ToString().ToUpperInvariant())</span>
+                                        <span class="fw-semibold">@role.RoleName</span>
+                                    </div>
                                     @if (role.IsProtected)
                                     {
-                                        <span class="badge text-bg-secondary ms-2">Mặc định</span>
+                                        <span class="badge rounded-pill text-bg-danger ms-5">Role bảo vệ</span>
                                     }
                                 </td>
-                                <td>@role.UserCount</td>
-                                <td class="text-end text-nowrap">
-                                    <a asp-action="Edit" asp-route-id="@role.RoleId" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <td><span class="badge rounded-pill text-bg-light border text-dark"><i class="bi bi-people me-1"></i>@role.UserCount</span></td>
+                                <td class="text-end text-nowrap action-buttons">
+                                    <a asp-action="Edit" asp-route-id="@role.RoleId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil-square me-1"></i>Sửa</a>
                                     @if (role.IsProtected || role.UserCount > 0)
                                     {
-                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled
-                                                title="@(role.IsProtected ? "Không thể xóa Role Admin" : "Role đang được người dùng sử dụng")">Xóa</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="@(role.IsProtected ? "Không thể xóa Role Admin" : "Role đang được người dùng sử dụng")"><i class="bi bi-trash me-1"></i>Xóa</button>
                                     }
                                     else
                                     {
-                                        <a asp-action="Delete" asp-route-id="@role.RoleId" class="btn btn-sm btn-outline-danger">Xóa</a>
+                                        <a asp-action="Delete" asp-route-id="@role.RoleId" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Xóa</a>
                                     }
                                 </td>
                             </tr>
@@ -63,6 +86,27 @@
                     }
                 </tbody>
             </table>
+            <div id="noRoleSearchResults" class="d-none text-center text-muted py-4">Không tìm thấy Role phù hợp.</div>
         </div>
     </div>
+    </div>
 </div>
+
+@section Scripts {
+<script>
+    (() => {
+        const search = document.getElementById('roleSearch');
+        const clear = document.getElementById('clearRoleSearch');
+        const rows = [...document.querySelectorAll('[data-role-row]')];
+        const empty = document.getElementById('noRoleSearchResults');
+        function filterRoles() {
+            const query = search.value.trim().toLocaleLowerCase();
+            let visible = 0;
+            rows.forEach(row => { const match = row.dataset.search.toLocaleLowerCase().includes(query); row.classList.toggle('d-none', !match); if (match) visible++; });
+            empty.classList.toggle('d-none', visible !== 0 || rows.length === 0);
+        }
+        search.addEventListener('input', filterRoles);
+        clear.addEventListener('click', () => { search.value = ''; filterRoles(); search.focus(); });
+    })();
+</script>
+}

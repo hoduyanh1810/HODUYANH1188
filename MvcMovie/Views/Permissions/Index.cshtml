@@ -5,18 +5,27 @@
 }
 
 <div class="container py-4">
-    <div class="mb-4">
-        <h2 class="fw-bold text-dark mb-1">Phân quyền theo Role</h2>
-        <p class="text-muted mb-0">Chọn quyền truy cập theo từng Controller và Action.</p>
+    <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <div class="admin-page">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <span class="page-heading-icon"><i class="bi bi-shield-check"></i></span>
+            <div><h2 class="fw-bold text-dark mb-1">Phân quyền theo Role</h2><p class="text-subtle mb-0">Kiểm soát truy cập chi tiết theo Controller và Action</p></div>
+        </div>
+        @if (Model.Roles.Count > 0 && Model.Actions.Count > 0)
+        {
+            <button type="submit" form="permissionForm" class="btn btn-primary rounded-3 px-4 py-2 page-actions"><i class="bi bi-check2-circle me-2"></i>Lưu phân quyền</button>
+        }
     </div>
 
     @if (TempData["StatusMessage"] is string statusMessage)
     {
-        <div class="alert alert-success" role="status">@statusMessage</div>
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="status"><i class="bi bi-check-circle-fill"></i><span>@statusMessage</span><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
     }
     @if (TempData["ErrorMessage"] is string errorMessage)
     {
-        <div class="alert alert-danger" role="alert">@errorMessage</div>
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert"><i class="bi bi-exclamation-triangle-fill"></i><span>@errorMessage</span><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
     }
 
     @if (Model.Roles.Count == 0)
@@ -25,6 +34,14 @@
     }
     else
     {
+        var grantedCount = Model.Actions.Count(action => action.IsGranted);
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon"><i class="bi bi-grid-1x2-fill"></i></span><div><div class="stat-value">@Model.Actions.Select(action => action.ControllerName).Distinct().Count()</div><div class="stat-label">Controller</div></div></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon" style="background:#eff6ff;color:#2563eb"><i class="bi bi-lightning-charge-fill"></i></span><div><div class="stat-value">@Model.Actions.Count</div><div class="stat-label">Action cấu hình</div></div></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon" style="background:#ecfdf5;color:#059669"><i class="bi bi-check2-square"></i></span><div><div class="stat-value" id="grantedCount">@grantedCount</div><div class="stat-label">Quyền đang bật</div></div></div></div></div>
+            <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body d-flex align-items-center gap-3"><span class="stat-icon" style="background:#f5f3ff;color:#7c3aed"><i class="bi bi-person-badge-fill"></i></span><div><div class="stat-value">@Model.Roles.Count</div><div class="stat-label">Role hiện có</div></div></div></div></div>
+        </div>
+
         <form asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
             <div class="col-sm-6 col-md-4">
                 <label asp-for="SelectedRoleId" class="form-label">Role</label>
@@ -42,30 +59,41 @@
 
         @if (Model.Actions.Count == 0)
         {
-            <div class="alert alert-info">Chưa phát hiện Action MVC nào có thể cấu hình.</div>
+            <div class="alert alert-info alert-dismissible fade show" role="alert"><i class="bi bi-info-circle-fill me-2"></i>Chưa phát hiện Action MVC nào có thể cấu hình.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
         }
         else
         {
-            <form asp-action="Save" method="post">
+            <div class="card surface-card mb-3"><div class="card-body p-3 d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
+                <div class="search-wrap flex-grow-1">
+                    <label class="visually-hidden" for="permissionSearch">Tìm Controller hoặc Action</label>
+                    <div class="input-group"><span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span><input id="permissionSearch" type="search" class="form-control" placeholder="Lọc theo Controller hoặc Action..." autocomplete="off"><button id="clearPermissionSearch" type="button" class="btn btn-outline-secondary" aria-label="Xóa nội dung tìm kiếm"><i class="bi bi-x-lg"></i></button></div>
+                </div>
+                <span class="text-subtle text-nowrap"><i class="bi bi-info-circle me-1"></i>Chỉ Role được bật mới truy cập được</span>
+            </div></div>
+            <form asp-action="Save" method="post" id="permissionForm">
                 <input type="hidden" name="roleId" value="@Model.SelectedRoleId" />
-                <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-muted">Đang cấu hình: <strong>@Model.Roles.First(role => role.RoleId == Model.SelectedRoleId).RoleName</strong></span>
-                    <button type="submit" class="btn btn-primary">Lưu phân quyền</button>
+                <div class="sticky-save-bar d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+                    <span class="text-subtle">Đang cấu hình <strong class="text-dark">@Model.Roles.First(role => role.RoleId == Model.SelectedRoleId).RoleName</strong></span>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="selectAllPermissions"><i class="bi bi-check-all me-1"></i>Bật tất cả</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllPermissions"><i class="bi bi-dash-square me-1"></i>Tắt tất cả</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save2 me-1"></i>Lưu</button>
+                    </div>
                 </div>
 
                 @foreach (var controllerGroup in Model.Actions.GroupBy(action => action.ControllerName))
                 {
-                    <section class="card border-0 shadow-sm rounded-4 mb-3">
-                        <div class="card-header bg-white fw-bold">@controllerGroup.Key Controller</div>
+                    <section class="card surface-card mb-3" data-controller-group>
+                        <div class="card-header bg-white py-3"><div class="permission-controller-title fw-bold">@controllerGroup.Key <span class="text-subtle fw-normal">Controller</span></div></div>
                         <div class="card-body">
                             <div class="row g-2">
                                 @foreach (var action in controllerGroup)
                                 {
-                                    <div class="col-sm-6 col-lg-4">
-                                        <div class="form-check">
+                                    <div class="col-sm-6 col-lg-4" data-permission-action data-search="@controllerGroup.Key @action.ActionName">
+                                        <div class="form-check permission-action">
                                             <input class="form-check-input" type="checkbox" name="grantedPermissionIds"
                                                    value="@action.PermissionId" id="permission-@action.PermissionId" checked="@(action.IsGranted ? "checked" : null)" />
-                                            <label class="form-check-label" for="permission-@action.PermissionId">@action.ActionName</label>
+                                            <label class="form-check-label d-flex justify-content-between gap-2" for="permission-@action.PermissionId"><span>@action.ActionName</span><i class="bi bi-check-circle-fill text-success permission-check @(action.IsGranted ? "" : "invisible")"></i></label>
                                         </div>
                                     </div>
                                 }
@@ -74,9 +102,41 @@
                     </section>
                 }
 
-                <button type="submit" class="btn btn-primary">Lưu phân quyền</button>
-                <a asp-controller="Roles" asp-action="Index" class="btn btn-secondary">Quản lý Role</a>
+                <div class="d-flex flex-wrap gap-2 mt-4 mb-3"><button type="submit" class="btn btn-primary"><i class="bi bi-save2 me-1"></i>Lưu phân quyền</button><a asp-controller="Roles" asp-action="Index" class="btn btn-outline-secondary">Quản lý Role</a></div>
             </form>
+            <div id="noPermissionResults" class="d-none text-center text-muted py-4">Không tìm thấy Action phù hợp.</div>
         }
     }
+    </div>
 </div>
+
+@section Scripts {
+<script>
+    (() => {
+        const search = document.getElementById('permissionSearch');
+        if (!search) return;
+        const clear = document.getElementById('clearPermissionSearch');
+        const actionItems = [...document.querySelectorAll('[data-permission-action]')];
+        const groups = [...document.querySelectorAll('[data-controller-group]')];
+        const noResults = document.getElementById('noPermissionResults');
+        const checkboxes = [...document.querySelectorAll('#permissionForm input[type="checkbox"]')];
+        const grantedCount = document.getElementById('grantedCount');
+        function updateCount() {
+            grantedCount.textContent = String(checkboxes.filter(item => item.checked).length);
+            checkboxes.forEach(item => item.closest('.permission-action').querySelector('.permission-check').classList.toggle('invisible', !item.checked));
+        }
+        function filterActions() {
+            const query = search.value.trim().toLocaleLowerCase();
+            let visible = 0;
+            actionItems.forEach(item => { const match = item.dataset.search.toLocaleLowerCase().includes(query); item.classList.toggle('d-none', !match); if (match) visible++; });
+            groups.forEach(group => group.classList.toggle('d-none', !group.querySelector('[data-permission-action]:not(.d-none)')));
+            noResults.classList.toggle('d-none', visible !== 0);
+        }
+        search.addEventListener('input', filterActions);
+        clear.addEventListener('click', () => { search.value = ''; filterActions(); search.focus(); });
+        checkboxes.forEach(item => item.addEventListener('change', updateCount));
+        document.getElementById('selectAllPermissions').addEventListener('click', () => { checkboxes.forEach(item => item.checked = true); updateCount(); });
+        document.getElementById('clearAllPermissions').addEventListener('click', () => { checkboxes.forEach(item => item.checked = false); updateCount(); });
+    })();
+</script>
+}

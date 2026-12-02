@@ -5,17 +5,25 @@
 }
 
 <div class="container py-4">
-    <h2 class="fw-bold">Xóa Role</h2>
-    <hr />
+    <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <div class="admin-page">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <span class="page-heading-icon" style="background:#fef2f2;color:#dc2626"><i class="bi bi-trash3-fill"></i></span>
+        <div><h2 class="fw-bold mb-1">Xóa Role</h2><p class="text-subtle mb-0">Xác nhận trước khi xóa vai trò khỏi hệ thống</p></div>
+    </div>
 
     @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
     {
-        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i><span>@Model.ErrorMessage</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Đóng"></button>
+        </div>
     }
 
-    <div class="card border-0 shadow-sm rounded-4 mb-3" style="max-width: 640px;">
-        <div class="card-body">
-            <p>Bạn có chắc chắn muốn xóa Role này không?</p>
+    <div class="card surface-card mb-3" style="max-width: 720px;">
+        <div class="card-body p-4">
+            <p class="fw-semibold">Bạn có chắc chắn muốn xóa Role này không?</p>
             <dl class="row mb-0">
                 <dt class="col-sm-4">Tên Role</dt>
                 <dd class="col-sm-8">@Model.RoleName</dd>
@@ -27,23 +35,24 @@
 
     @if (Model.IsProtected)
     {
-        <div class="alert alert-warning">Role Admin là Role mặc định và không thể xóa.</div>
+        <div class="alert alert-warning alert-dismissible fade show" role="alert"><i class="bi bi-shield-lock-fill me-2"></i>Role Admin là Role mặc định và không thể xóa.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
     }
     else if (Model.UserCount > 0)
     {
-        <div class="alert alert-warning">Role đang có người dùng nên không thể xóa.</div>
+        <div class="alert alert-warning alert-dismissible fade show" role="alert"><i class="bi bi-people-fill me-2"></i>Role đang có người dùng nên không thể xóa.<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
     }
     else
     {
         <form asp-action="Delete" method="post">
             <input asp-for="RoleId" type="hidden" />
-            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
-            <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Xác nhận xóa</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
         </form>
     }
 
     @if (Model.IsProtected || Model.UserCount > 0)
     {
-        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
     }
+    </div>
 </div>
