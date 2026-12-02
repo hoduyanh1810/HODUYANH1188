@@ -13,10 +13,31 @@ namespace MvcMovie.Data
         public DbSet<Person> Person { get; set; }
         public DbSet<Khoa> Khoa { get; set; }
         public DbSet<SinhVien> SinhVien { get; set; }
+        public DbSet<ActionPermission> ActionPermissions { get; set; }
+        public DbSet<RoleActionPermission> RoleActionPermissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<ActionPermission>()
+                .HasIndex(permission => new { permission.ControllerName, permission.ActionName })
+                .IsUnique();
+
+            modelBuilder.Entity<RoleActionPermission>()
+                .HasKey(permission => new { permission.RoleId, permission.ActionPermissionId });
+
+            modelBuilder.Entity<RoleActionPermission>()
+                .HasOne(permission => permission.Role)
+                .WithMany()
+                .HasForeignKey(permission => permission.RoleId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<RoleActionPermission>()
+                .HasOne(permission => permission.ActionPermission)
+                .WithMany()
+                .HasForeignKey(permission => permission.ActionPermissionId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<SinhVien>()
                 .HasOne(s => s.Khoa)

@@ -25,14 +25,17 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 builder.Services.AddTransient<IEmailSender, EmailSender>();
+builder.Services.AddScoped<DynamicActionAuthorizationFilter>();
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<DynamicActionAuthorizationFilter>());
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
 await DbInitializer.SeedUsersAsync(app.Services);
+await ActionPermissionSynchronizer.SyncAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

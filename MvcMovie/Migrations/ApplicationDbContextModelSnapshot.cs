@@ -213,6 +213,30 @@ namespace MvcMovie.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("MvcMovie.Models.ActionPermission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ActionName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ControllerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ControllerName", "ActionName")
+                        .IsUnique();
+
+                    b.ToTable("ActionPermissions");
+                });
+
             modelBuilder.Entity("MvcMovie.Models.Khoa", b =>
                 {
                     b.Property<string>("MaKhoa")
@@ -267,6 +291,21 @@ namespace MvcMovie.Migrations
                     b.HasKey("PersonId");
 
                     b.ToTable("Persons");
+                });
+
+            modelBuilder.Entity("MvcMovie.Models.RoleActionPermission", b =>
+                {
+                    b.Property<string>("RoleId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ActionPermissionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("RoleId", "ActionPermissionId");
+
+                    b.HasIndex("ActionPermissionId");
+
+                    b.ToTable("RoleActionPermissions");
                 });
 
             modelBuilder.Entity("MvcMovie.Models.SinhVien", b =>
@@ -341,6 +380,25 @@ namespace MvcMovie.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("MvcMovie.Models.RoleActionPermission", b =>
+                {
+                    b.HasOne("MvcMovie.Models.ActionPermission", "ActionPermission")
+                        .WithMany()
+                        .HasForeignKey("ActionPermissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", "Role")
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ActionPermission");
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("MvcMovie.Models.SinhVien", b =>

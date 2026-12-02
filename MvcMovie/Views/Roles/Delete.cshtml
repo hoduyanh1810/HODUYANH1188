@@ -1,0 +1,49 @@
+@model MvcMovie.Models.RoleDeleteViewModel
+
+@{
+    ViewData["Title"] = "Xóa Role";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold">Xóa Role</h2>
+    <hr />
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-4 mb-3" style="max-width: 640px;">
+        <div class="card-body">
+            <p>Bạn có chắc chắn muốn xóa Role này không?</p>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Tên Role</dt>
+                <dd class="col-sm-8">@Model.RoleName</dd>
+                <dt class="col-sm-4">Người dùng</dt>
+                <dd class="col-sm-8">@Model.UserCount</dd>
+            </dl>
+        </div>
+    </div>
+
+    @if (Model.IsProtected)
+    {
+        <div class="alert alert-warning">Role Admin là Role mặc định và không thể xóa.</div>
+    }
+    else if (Model.UserCount > 0)
+    {
+        <div class="alert alert-warning">Role đang có người dùng nên không thể xóa.</div>
+    }
+    else
+    {
+        <form asp-action="Delete" method="post">
+            <input asp-for="RoleId" type="hidden" />
+            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+        </form>
+    }
+
+    @if (Model.IsProtected || Model.UserCount > 0)
+    {
+        <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+    }
+</div>

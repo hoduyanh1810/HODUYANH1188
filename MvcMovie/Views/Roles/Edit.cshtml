@@ -1,0 +1,30 @@
+@model MvcMovie.Models.RoleFormViewModel
+
+@{
+    ViewData["Title"] = "Sửa Role";
+}
+
+<div class="container py-4">
+    <h2 class="fw-bold">Sửa Role</h2>
+    <hr />
+    <div class="row">
+        <div class="col-md-6 col-lg-5">
+            <form asp-action="Edit" asp-route-id="@Model.RoleId" method="post">
+                <input asp-for="RoleId" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <div class="mb-3">
+                    <label asp-for="RoleName" class="form-label"></label>
+                    <input asp-for="RoleName" class="form-control" maxlength="256" autocomplete="off" />
+                    <span asp-validation-for="RoleName" class="text-danger"></span>
+                    <div class="form-text">Role Admin mặc định không thể đổi tên.</div>
+                </div>
+                <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

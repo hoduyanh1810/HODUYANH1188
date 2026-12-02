@@ -1,0 +1,82 @@
+@model MvcMovie.Models.RolePermissionManagementViewModel
+
+@{
+    ViewData["Title"] = "Phân quyền theo Role";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold text-dark mb-1">Phân quyền theo Role</h2>
+        <p class="text-muted mb-0">Chọn quyền truy cập theo từng Controller và Action.</p>
+    </div>
+
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="alert alert-success" role="status">@statusMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="alert alert-danger" role="alert">@errorMessage</div>
+    }
+
+    @if (Model.Roles.Count == 0)
+    {
+        <div class="alert alert-warning">Chưa có Role nào để cấu hình.</div>
+    }
+    else
+    {
+        <form asp-action="Index" method="get" class="row g-2 align-items-end mb-4">
+            <div class="col-sm-6 col-md-4">
+                <label asp-for="SelectedRoleId" class="form-label">Role</label>
+                <select asp-for="SelectedRoleId" class="form-select" onchange="this.form.submit()">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <option value="@role.RoleId">@role.RoleName</option>
+                    }
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">Tải quyền</button>
+            </div>
+        </form>
+
+        @if (Model.Actions.Count == 0)
+        {
+            <div class="alert alert-info">Chưa phát hiện Action MVC nào có thể cấu hình.</div>
+        }
+        else
+        {
+            <form asp-action="Save" method="post">
+                <input type="hidden" name="roleId" value="@Model.SelectedRoleId" />
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-muted">Đang cấu hình: <strong>@Model.Roles.First(role => role.RoleId == Model.SelectedRoleId).RoleName</strong></span>
+                    <button type="submit" class="btn btn-primary">Lưu phân quyền</button>
+                </div>
+
+                @foreach (var controllerGroup in Model.Actions.GroupBy(action => action.ControllerName))
+                {
+                    <section class="card border-0 shadow-sm rounded-4 mb-3">
+                        <div class="card-header bg-white fw-bold">@controllerGroup.Key Controller</div>
+                        <div class="card-body">
+                            <div class="row g-2">
+                                @foreach (var action in controllerGroup)
+                                {
+                                    <div class="col-sm-6 col-lg-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="grantedPermissionIds"
+                                                   value="@action.PermissionId" id="permission-@action.PermissionId" checked="@(action.IsGranted ? "checked" : null)" />
+                                            <label class="form-check-label" for="permission-@action.PermissionId">@action.ActionName</label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </section>
+                }
+
+                <button type="submit" class="btn btn-primary">Lưu phân quyền</button>
+                <a asp-controller="Roles" asp-action="Index" class="btn btn-secondary">Quản lý Role</a>
+            </form>
+        }
+    }
+</div>
