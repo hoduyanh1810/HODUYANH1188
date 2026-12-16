@@ -1,64 +1,66 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MvcMovie</title>
+    <title>@ViewData["Title"] - HUMG | Hệ thống Quản lý Đào tạo</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MvcMovie.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">MvcMovie</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg humg-navbar">
+            <div class="container">
+                <a class="navbar-brand humg-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="HUMG - Trang chủ">
+                    <span class="brand-mark" aria-hidden="true">H</span>
+                    <span class="brand-copy"><strong>HUMG</strong><small>Hệ thống Quản lý Đào tạo</small></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Mở menu điều hướng">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                            <a class="nav-link" asp-area="" asp-controller="Khoa" asp-action="Index">Khoa</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Khoa" asp-action="Index">Khoa</a>
+                            <a class="nav-link" asp-area="" asp-controller="SinhVien" asp-action="Index">Sinh viên</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="SinhVien" asp-action="Index">Sinh viên</a>
+                            <a class="nav-link" asp-area="" asp-controller="Person" asp-action="Index">Person</a>
                         </li>
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">Quản lý Role</a>
+                                <a class="nav-link" asp-area="" asp-controller="Roles" asp-action="Index">Vai trò</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Index">Người dùng</a>
+                                <a class="nav-link" asp-area="" asp-controller="Users" asp-action="Index">Người dùng</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Permissions" asp-action="Index">Phân quyền</a>
+                                <a class="nav-link" asp-area="" asp-controller="Permissions" asp-action="Index">Phân quyền</a>
                             </li>
                         }
                     </ul>
-                    <partial name="_LoginPartial" />
+                    <div class="account-nav"><partial name="_LoginPartial" /></div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+    <main role="main" class="container page-content">
             @RenderBody()
-        </main>
-    </div>
+    </main>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - MvcMovie - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div><strong>Trường Đại học Mỏ - Địa chất</strong><span>Hanoi University of Mining and Geology</span></div>
+            <span class="footer-caption">Hệ thống Quản lý Đào tạo <span aria-hidden="true">·</span> &copy; 2026 HUMG</span>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

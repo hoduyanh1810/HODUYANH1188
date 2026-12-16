@@ -1,8 +1,62 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Trang chủ";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="home-hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+        <span class="hero-eyebrow"><span class="hero-dot"></span> ĐẠI HỌC MỎ - ĐỊA CHẤT</span>
+        <h1 id="hero-title">Quản lý hiệu quả,<br /><span>kết nối tri thức.</span></h1>
+        <p>Hệ thống quản lý sinh viên và dữ liệu nghiệp vụ HUMG — tập trung, thuận tiện và an toàn.</p>
+        <a class="btn hero-button" asp-area="" asp-controller="SinhVien" asp-action="Index">
+            Khám phá hệ thống <span aria-hidden="true">→</span>
+        </a>
+    </div>
+    <div class="hero-seal" aria-hidden="true">
+        <span class="seal-ring"><span>H</span><small>HUMG</small></span>
+    </div>
+</section>
+
+<section class="quick-section" aria-labelledby="quick-title">
+    <div class="section-heading">
+        <div>
+            <span class="section-kicker">TRUY CẬP NHANH</span>
+            <h2 id="quick-title">Không gian nghiệp vụ</h2>
+        </div>
+        <p>Chọn một khu vực để bắt đầu công việc của bạn.</p>
+    </div>
+
+    <div class="row g-4 quick-grid">
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="quick-card" asp-area="" asp-controller="Khoa" asp-action="Index">
+                <span class="quick-icon icon-department" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <span class="quick-card-copy"><strong>Quản lý Khoa</strong><small>Danh mục khoa và thông tin đơn vị</small></span>
+                <span class="quick-arrow" aria-hidden="true">↗</span>
+            </a>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="quick-card" asp-area="" asp-controller="SinhVien" asp-action="Index">
+                <span class="quick-icon icon-student" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <span class="quick-card-copy"><strong>Quản lý Sinh viên</strong><small>Tra cứu và cập nhật hồ sơ sinh viên</small></span>
+                <span class="quick-arrow" aria-hidden="true">↗</span>
+            </a>
+        </div>
+        <div class="col-12 col-md-6 col-lg-4">
+            <a class="quick-card" asp-area="" asp-controller="ExcelImport" asp-action="Index" asp-route-entity="SinhVien">
+                <span class="quick-icon icon-import" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 18v-6m-3 3 3-3 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <span class="quick-card-copy"><strong>Nhập dữ liệu Excel</strong><small>Tải lên, xem trước và nhập dữ liệu</small></span>
+                <span class="quick-arrow" aria-hidden="true">↗</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="home-note">
+    <span class="note-accent" aria-hidden="true"></span>
+    <p><strong>HUMG</strong><span>Đồng hành cùng đào tạo và phát triển nguồn nhân lực chất lượng cao.</span></p>
 </div>
