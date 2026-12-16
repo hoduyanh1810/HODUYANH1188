@@ -1,0 +1,104 @@
+@model MvcMovie.Models.ExcelImportPreviewViewModel
+
+@{
+    ViewData["Title"] = $"Nhập dữ liệu {Model.EntityTitle}";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Nhập dữ liệu @Model.EntityTitle từ Excel</h1>
+            <p class="text-muted mb-0">Tải mẫu, kiểm tra dữ liệu, sau đó xác nhận chế độ ghi.</p>
+        </div>
+        <a class="btn btn-outline-secondary" asp-controller="@Model.Entity" asp-action="Index">Quay lại quản lý</a>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <h2 class="h5">1. Tải file mẫu và xem trước</h2>
+            <p class="text-muted">Chỉ nhận file .xlsx, tối đa 10 MB và 5.000 dòng. Không sửa tên/thứ tự cột trong mẫu.</p>
+            <a class="btn btn-outline-primary mb-3" asp-action="Template" asp-route-entity="@Model.Entity">Tải mẫu @Model.EntityTitle (.xlsx)</a>
+            <form asp-action="Preview" method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="entity" value="@Model.Entity" />
+                <div class="col-md-8">
+                    <label for="excelFile" class="form-label">File Excel</label>
+                    <input id="excelFile" type="file" name="file" accept=".xlsx" class="form-control" required />
+                </div>
+                <div class="col-md-4"><button type="submit" class="btn btn-primary">Kiểm tra và xem trước</button></div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.Rows.Count > 0)
+    {
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+                <h2 class="h5">2. Kết quả kiểm tra</h2>
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <span class="badge text-bg-success">@Model.ValidCount dòng hợp lệ</span>
+                    <span class="badge text-bg-danger">@Model.ErrorCount dòng lỗi</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle">
+                        <thead class="table-light"><tr><th>Dòng Excel</th><th>Dữ liệu</th><th>Trạng thái / lý do</th></tr></thead>
+                        <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.RowNumber</td>
+                                <td class="text-break">@row.Values</td>
+                                <td>
+                                    @if (row.IsValid)
+                                    {
+                                        <span class="text-success">Hợp lệ</span>
+                                        @if (row.ExistingKey)
+                                        {
+                                            <span class="text-warning-emphasis"> — khóa đã có trong DB; Ghi bổ sung sẽ bỏ qua, Ghi đè sẽ cập nhật.</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <ul class="text-danger mb-0">@foreach (var error in row.Errors) { <li>@error</li> }</ul>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.Token is not null)
+                {
+                    <hr />
+                    <h2 class="h5">3. Chọn và xác nhận chế độ ghi</h2>
+                    <form asp-action="Commit" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="token" value="@Model.Token" />
+                        <input type="hidden" name="entity" value="@Model.Entity" />
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="mode" id="modeAppend" value="Append" required />
+                            <label class="form-check-label" for="modeAppend"><strong>Ghi bổ sung dữ liệu</strong> — chỉ thêm khóa mới; khóa đã tồn tại sẽ được báo lỗi/bỏ qua.</label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="mode" id="modeOverwrite" value="Overwrite" required />
+                            <label class="form-check-label" for="modeOverwrite"><strong>Ghi đè dữ liệu</strong> — cập nhật bản ghi trùng khóa, thêm bản ghi chưa có. Không xóa dữ liệu không xuất hiện trong file.</label>
+                        </div>
+                        <div class="alert alert-warning">
+                            Ghi đè cập nhật theo khóa chính. Riêng Khoa, bản ghi đang được SinhVien tham chiếu sẽ được cập nhật tại chỗ, không xóa cứng; khóa ngoại được kiểm tra lại trong giao dịch.
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="confirmed" value="true" id="confirmed" required />
+                            <label class="form-check-label" for="confirmed">Tôi đã xem trước và xác nhận thực hiện chế độ ghi đã chọn.</label>
+                        </div>
+                        <button type="submit" class="btn btn-danger">Xác nhận và ghi dữ liệu</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>

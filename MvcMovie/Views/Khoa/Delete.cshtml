@@ -1,0 +1,26 @@
+@model MvcMovie.Models.Khoa
+
+@{
+    ViewData["Title"] = "Xóa khoa";
+}
+
+<div class="container py-4">
+    <h1 class="h3">Xóa khoa</h1>
+    @if (ViewBag.HasStudents == true)
+    {
+        <div class="alert alert-warning">Khoa này đang được sinh viên tham chiếu. Không thể xóa; hãy cập nhật mã khoa của sinh viên trước.</div>
+    }
+    else
+    {
+        <div class="alert alert-danger">Bạn có chắc chắn muốn xóa khoa <strong>@Model.MaKhoa — @Model.TenKhoa</strong>?</div>
+        <form asp-action="Delete" asp-route-id="@Model.MaKhoa" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </form>
+    }
+    @if (ViewBag.HasStudents == true)
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+    }
+</div>

@@ -10,9 +10,12 @@
             <h2 class="fw-bold mb-1">Quản lý người</h2>
             <p class="text-muted mb-0">Danh sách và thông tin liên hệ</p>
         </div>
-        <button type="button" data-modal-url="@Url.Action("CreateModal")" class="btn btn-primary shadow-sm">
-            <i class="bi bi-plus-circle me-1"></i>Thêm người
-        </button>
+        <div class="d-flex gap-2">
+            <a asp-controller="ExcelImport" asp-action="Index" asp-route-entity="Person" class="btn btn-outline-success">Nhập Excel</a>
+            <button type="button" data-modal-url="@Url.Action("CreateModal")" class="btn btn-primary shadow-sm">
+                <i class="bi bi-plus-circle me-1"></i>Thêm người
+            </button>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 mb-3">

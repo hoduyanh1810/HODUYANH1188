@@ -17,6 +17,7 @@ using Microsoft.Extensions.Logging;
 
 namespace MvcMovie.Areas.Identity.Pages.Account
 {
+    [AllowAnonymous]
     public class LoginModel : PageModel
     {
         private readonly SignInManager<IdentityUser> _signInManager;
@@ -104,6 +105,7 @@ namespace MvcMovie.Areas.Identity.Pages.Account
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
+            ReturnUrl = returnUrl;
 
             ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
@@ -128,6 +130,12 @@ namespace MvcMovie.Areas.Identity.Pages.Account
                 }
                 else
                 {
+                    _logger.LogWarning(
+                        "Failed login attempt for {Email}. Succeeded={Succeeded}, NotAllowed={NotAllowed}, LockedOut={LockedOut}.",
+                        Input.Email,
+                        result.Succeeded,
+                        result.IsNotAllowed,
+                        result.IsLockedOut);
                     ModelState.AddModelError(string.Empty, "Invalid login attempt.");
                     return Page();
                 }

@@ -14,9 +14,12 @@
             </h2>
             <p class="text-muted mb-0">Danh sách sinh viên và thông tin khoa</p>
         </div>
-        <button type="button" data-modal-url="@Url.Action("CreateModal")" class="btn btn-primary shadow-sm px-4 py-2 rounded-3">
-            <i class="bi bi-plus-circle me-2"></i>Thêm sinh viên
-        </button>
+        <div class="d-flex gap-2">
+            <a asp-controller="ExcelImport" asp-action="Index" asp-route-entity="SinhVien" class="btn btn-outline-success px-3 py-2 rounded-3">Nhập Excel</a>
+            <button type="button" data-modal-url="@Url.Action("CreateModal")" class="btn btn-primary shadow-sm px-4 py-2 rounded-3">
+                <i class="bi bi-plus-circle me-2"></i>Thêm sinh viên
+            </button>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm rounded-4 mb-3">

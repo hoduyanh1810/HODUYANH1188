@@ -1,0 +1,25 @@
+@model MvcMovie.Models.ExcelImportCommitViewModel
+
+@{
+    ViewData["Title"] = "Kết quả nhập Excel";
+}
+
+<div class="container py-4">
+    <h1 class="h3 mb-3">Kết quả nhập @Model.EntityTitle</h1>
+    <div class="row g-3 mb-4">
+        <div class="col-md-4"><div class="card border-success h-100"><div class="card-body"><div class="text-muted">Thêm mới</div><div class="fs-2 fw-bold text-success">@Model.AddedCount</div></div></div></div>
+        <div class="col-md-4"><div class="card border-primary h-100"><div class="card-body"><div class="text-muted">Ghi đè / cập nhật</div><div class="fs-2 fw-bold text-primary">@Model.UpdatedCount</div></div></div></div>
+        <div class="col-md-4"><div class="card border-danger h-100"><div class="card-body"><div class="text-muted">Dòng lỗi / không ghi</div><div class="fs-2 fw-bold text-danger">@Model.ErrorCount</div></div></div></div>
+    </div>
+
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-warning">
+            <h2 class="h6">Chi tiết</h2>
+            <ul class="mb-0">@foreach (var error in Model.Errors) { <li>@error</li> }</ul>
+        </div>
+    }
+
+    <a class="btn btn-primary" asp-controller="@Model.Entity" asp-action="Index">Quản lý @Model.EntityTitle</a>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-entity="@Model.Entity">Nhập file khác</a>
+</div>

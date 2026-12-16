@@ -24,14 +24,17 @@ public static class DbInitializer
             }
         }
 
-        var user = await userManager.FindByEmailAsync(AdminEmail);
+        var user = await userManager.FindByEmailAsync(AdminEmail)
+            ?? await userManager.FindByNameAsync(AdminEmail);
         if (user is null)
         {
             user = new IdentityUser
             {
                 UserName = AdminEmail,
                 Email = AdminEmail,
-                EmailConfirmed = true
+                EmailConfirmed = true,
+                LockoutEnabled = false,
+                LockoutEnd = null
             };
 
             var createResult = await userManager.CreateAsync(user, AdminPassword);
@@ -39,6 +42,32 @@ public static class DbInitializer
             {
                 throw new InvalidOperationException(
                     $"Could not create the default administrator: {string.Join(", ", createResult.Errors.Select(error => error.Description))}");
+            }
+        }
+        else
+        {
+            // Repair legacy admin accounts in place; never require manually deleting the Identity database.
+            user.UserName = AdminEmail;
+            user.Email = AdminEmail;
+            user.EmailConfirmed = true;
+            user.LockoutEnabled = false;
+            user.LockoutEnd = null;
+            user.AccessFailedCount = 0;
+
+            var updateResult = await userManager.UpdateAsync(user);
+            if (!updateResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Could not repair the default administrator account: {string.Join(", ", updateResult.Errors.Select(error => error.Description))}");
+            }
+
+            // This seeded administrator is intentionally restored to the documented default credential at startup.
+            var resetToken = await userManager.GeneratePasswordResetTokenAsync(user);
+            var resetResult = await userManager.ResetPasswordAsync(user, resetToken, AdminPassword);
+            if (!resetResult.Succeeded)
+            {
+                throw new InvalidOperationException(
+                    $"Could not reset the default administrator password: {string.Join(", ", resetResult.Errors.Select(error => error.Description))}");
             }
         }
 

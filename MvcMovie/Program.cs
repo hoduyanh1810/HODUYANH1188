@@ -13,6 +13,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 {
+    // Keep email confirmation enabled for self-registered accounts; the startup seed confirms the built-in admin.
     options.SignIn.RequireConfirmedAccount = true;
     options.Password.RequiredLength = 6;
     options.Password.RequireDigit = false;
@@ -25,6 +26,8 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 builder.Services.AddTransient<IEmailSender, EmailSender>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<ExcelImportService>();
 builder.Services.AddScoped<DynamicActionAuthorizationFilter>();
 
 // Add services to the container.
@@ -33,6 +36,13 @@ builder.Services.AddControllersWithViews(options =>
 builder.Services.AddRazorPages();
 
 var app = builder.Build();
+
+// Ensure Identity tables exist before user and role seeding runs.
+await using (var startupScope = app.Services.CreateAsyncScope())
+{
+    var dbContext = startupScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
 
 await DbInitializer.SeedUsersAsync(app.Services);
 await ActionPermissionSynchronizer.SyncAsync(app.Services);
