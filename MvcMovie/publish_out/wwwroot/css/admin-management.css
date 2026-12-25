@@ -1,0 +1,146 @@
+.admin-page {
+    --admin-border: #e8edf3;
+    --admin-muted: #718096;
+    --admin-ink: #1f2937;
+    color: var(--admin-ink);
+}
+
+.admin-page .page-heading-icon,
+.admin-page .stat-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .9rem;
+    background: #edf4ff;
+    color: #2563eb;
+}
+
+.admin-page .stat-card,
+.admin-page .surface-card {
+    border: 1px solid var(--admin-border) !important;
+    border-radius: 1rem !important;
+    box-shadow: 0 .35rem 1.2rem rgba(31, 41, 55, .045) !important;
+}
+
+.admin-page .stat-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.admin-page .stat-label,
+.admin-page .text-subtle {
+    color: var(--admin-muted);
+    font-size: .875rem;
+}
+
+.admin-page .table > :not(caption) > * > * {
+    padding: .9rem 1rem;
+}
+
+.admin-page .table thead th {
+    color: #64748b;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-page .table tbody tr:last-child > * {
+    border-bottom-width: 0;
+}
+
+.admin-page .user-avatar,
+.admin-page .role-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 2.45rem;
+    height: 2.45rem;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #dbeafe, #ede9fe);
+    color: #4338ca;
+    font-weight: 700;
+}
+
+.admin-page .role-chip {
+    display: inline-flex;
+    align-items: center;
+    margin: .15rem .2rem .15rem 0;
+    padding: .35rem .6rem;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.admin-page .role-chip:nth-child(3n + 2) { background: #ecfdf5; color: #047857; }
+.admin-page .role-chip:nth-child(3n) { background: #fff7ed; color: #c2410c; }
+.admin-page .role-chip.role-chip-admin { background: #fef2f2; color: #b91c1c; }
+
+.admin-page .action-buttons .btn {
+    border-radius: .65rem;
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.admin-page .action-buttons .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 .25rem .7rem rgba(15, 23, 42, .12);
+}
+
+.admin-page .search-wrap {
+    max-width: 34rem;
+}
+
+.admin-page .permission-controller-title {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.admin-page .permission-controller-title::before {
+    content: "";
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: #3b82f6;
+}
+
+.admin-page .permission-action {
+    min-height: 2.75rem;
+    padding: .65rem .8rem;
+    border: 1px solid var(--admin-border);
+    border-radius: .75rem;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.admin-page .permission-action:has(.form-check-input:checked) {
+    border-color: #bfdbfe;
+    background: #f8fbff;
+}
+
+.admin-page .sticky-save-bar {
+    position: sticky;
+    bottom: .75rem;
+    z-index: 5;
+    padding: .75rem;
+    border: 1px solid var(--admin-border);
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 .5rem 1.5rem rgba(15, 23, 42, .12);
+    backdrop-filter: blur(8px);
+}
+
+@media (max-width: 575.98px) {
+    .admin-page .page-actions,
+    .admin-page .page-actions .btn {
+        width: 100%;
+    }
+
+    .admin-page .table > :not(caption) > * > * {
+        padding: .75rem .65rem;
+    }
+}
